@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+assets/
+runs/
+replays/
+data*/
+jax_cache/
+checkpoints/
+*.npz
+*.rrd

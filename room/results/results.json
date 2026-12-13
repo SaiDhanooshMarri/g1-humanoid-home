@@ -1,0 +1,12 @@
+{
+  "vision_language": {
+    "mean_err_cm": 24.934062957763672,
+    "median_err_cm": 20.831398010253906,
+    "picked_right_mug_pct": 54.025001525878906
+  },
+  "language_only": {
+    "mean_err_cm": 40.33735275268555,
+    "median_err_cm": 37.840118408203125,
+    "picked_right_mug_pct": 24.725000381469727
+  }
+}
