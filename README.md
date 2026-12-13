@@ -120,6 +120,7 @@ gpu-training/
   run_session.sh          one safe training session
   watchdog.ps1            RAM / temperature guard (Windows side)
   render_policy.py        drive the trained robot with joystick commands, save a video
+  colab_g1_walk.ipynb     the same training on a Colab GPU, resumable via Google Drive
 media/                    renders, videos, plots
 ```
 
@@ -133,6 +134,8 @@ python room/textures.py                    # generate textures
 python room/stage1_room_realistic.py       # open the room in the MuJoCo viewer
 python room/train_balance.py --steps 2e6   # short balance training run
 ```
+
+**GPU walking on Google Colab:** open `gpu-training/colab_g1_walk.ipynb` in Colab, pick a GPU runtime and run all cells. Checkpoints go to Google Drive, and running it again resumes.
 
 **GPU walking** (WSL2 Ubuntu with an NVIDIA GPU):
 ```
