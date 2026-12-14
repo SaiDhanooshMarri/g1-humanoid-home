@@ -32,6 +32,9 @@ Shared defaults (same as `envs/g1_env.py`):
 | 14 | Set the table for one | ★★★★★ | yes | weeks; chain of learned skills |
 | 15 | Clear the coffee table into the kitchen | ★★★★★ | yes | weeks; reuses 10, 11 |
 | 16 | Answer a spoken request ("bring me the blue mug") | ★★★★★ | yes | research-level; vision + language + skills |
+| 17 | Sort the room from the head camera: every object to its home | ★★★★★ | yes | research-level; vision-driven skill chain |
+| 18 | Find a hidden object (search the room by looking) | ★★★★☆ | no | weeks; vision policy + walking |
+| 19 | Notice and fix what changed ("someone moved the chair") | ★★★★★ | optional | research-level; scene memory + skills |
 
 ---
 
@@ -120,6 +123,35 @@ Shared skills they need: walk to a pose (4, 6), reach (3), grasp with the hands,
 - **Example:** "bring me the blue mug from the kitchen".
 - **Structure:** language and the head camera pick the object and the destination (extends the vision + language test), then the skill chain fetches it and walks back to the person (a marker in the room).
 - **Success:** the correct object handed over (placed within reach of the marker) for 8 of 10 different requests.
+
+## Vision as the input (tasks 17–19)
+
+In tasks 1–16 the policies may read object positions from the simulator. These three tasks take that away: the robot only gets its **head camera** (RGB + depth, 128 × 128 or 224 × 224), its own joint and body state, and a goal. That is what a real robot has.
+
+**Perception stack.**
+1. **Object detector / segmenter** trained on rendered images. The simulator gives perfect labels for free: segmentation masks, object class and 3D pose for every frame. Randomise textures, lighting and camera noise so it doesn't overfit to one look.
+2. **Object map.** Detections plus depth are turned into 3D positions in the room frame and kept in a small memory (what is where, last seen when), so objects behind the robot are not forgotten.
+3. **Skills** (walk, reach, grasp, carry, place) take targets from the map instead of from the simulator.
+4. Later, replace 1–2 with an end-to-end vision policy trained by **teacher–student distillation**: a teacher trained with true positions, a student that copies it from camera images only.
+
+The vision + language test (section 4 of the README) already shows that the head camera plus a small CNN can pick the right mug 54 % of the time; this stack is the grown-up version of it.
+
+## 17. Sort the room from the head camera
+- **Start:** 16 objects scattered at random over the floor, sofa, tables and bed (mugs, books, a ball, a box, trash).
+- **Rules:** mugs → kitchen counter, books → shelf, trash → bin, ball and box → a corner mat.
+- **Loop:** look around (turn the head and body), build the object map, pick the nearest unsorted object, walk to it, pick it up, carry it to its home, place it, update the map. Repeat until the map holds no unsorted objects, then do a final check sweep.
+- **Reward / training:** each skill is trained on its own (dense rewards). The top-level loop is a planner over the map; an RL high-level policy that chooses the order can be added later (reward: objects sorted per minute, −falls).
+- **Success:** at least 14 of 16 objects at home within 10 minutes of simulated time, with no falls and no broken items (a mug landing hard counts as broken).
+
+## 18. Find a hidden object
+- **Setup:** a named object ("the red ball") is placed out of view: under the table, behind the sofa, on a high shelf.
+- **Policy:** a vision policy picks where to walk and look next (reward: +1 when the object is detected with confidence, −time); the walking policy carries it out.
+- **Success:** the object is centred in the head camera and within 1.5 m in under 60 s, on rooms the policy has not seen.
+
+## 19. Notice and fix what changed
+- **Setup:** the robot looks around the tidy room and stores the object map. Then up to three things are changed while it "isn't looking": a chair pulled out, a book on the floor, the door left open.
+- **Task:** look again, compare with the stored map, list the differences, and undo them with the existing skills (push the chair in, shelve the book, close the door).
+- **Success:** all differences found (no false alarms) and at least 2 of 3 fixed.
 
 ---
 

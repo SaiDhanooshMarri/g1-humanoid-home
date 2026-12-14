@@ -56,6 +56,10 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 
 **Result.** After 2.5 M steps, the time the robot stays up between falls went from 1.8 s to about 13 s, and the evaluation reward rose from 145 to 1260. Training was paused there and the effort moved to GPU training, where the same budget takes minutes instead of hours.
 
+![robot pushes (animated preview)](media/robot_pushes.gif)
+
+![room tour (animated preview)](media/room_tour.gif)
+
 ![Robot being pushed](media/robot_pushes.png) · [video](media/robot_pushes.mp4) · [room tour](media/room_tour.mp4)
 
 `room/train_balance.py`, `room/showcase_room.py`, `room/envs/g1_env.py`
@@ -82,6 +86,8 @@ The gap shows the model uses the image. The absolute accuracy leaves room for a 
 ## 5. Walking (GPU training)
 
 **What.** Velocity-command ("joystick") walking for the G1 using MuJoCo Playground's `G1JoystickFlatTerrain` and Brax PPO. The policy gets a commanded forward, sideways and turning speed and has to track it with all 29 body joints, thousands of robots simulated in parallel on one GPU.
+
+![g1 walk 150M steps (animated preview)](media/g1_walk_150M_steps.gif)
 
 ![G1 walking](media/g1_walking.png) · [video: stand, walk, turn, sidestep, stop](media/g1_walk_150M_steps.mp4)
 
