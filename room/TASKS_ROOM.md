@@ -28,6 +28,10 @@ Shared defaults (same as `envs/g1_env.py`):
 | 10 | Pick up trash and drop it in the bin | ★★★★★ | yes | weeks; hierarchical / imitation |
 | 11 | Carry a mug from the coffee table to the work table | ★★★★★ | yes | weeks; hierarchical / imitation |
 | 12 | Tidy the books onto the shelf | ★★★★★ | yes | research-level |
+| 13 | Make a cup of tea | ★★★★★ | yes, both | research-level; chain of learned skills |
+| 14 | Set the table for one | ★★★★★ | yes | weeks; chain of learned skills |
+| 15 | Clear the coffee table into the kitchen | ★★★★★ | yes | weeks; reuses 10, 11 |
+| 16 | Answer a spoken request ("bring me the blue mug") | ★★★★★ | yes | research-level; vision + language + skills |
 
 ---
 
@@ -89,6 +93,33 @@ Same structure as task 10, plus keeping the mug upright (−mug tilt). Success: 
 
 ## 12. Tidy the books onto the shelf
 Grasp a `book_table_*`, carry it, and insert it upright between `shelf_book_*`. Precise, contact-rich, two-handed. A good long-term VLA target.
+
+---
+
+## Long-horizon household tasks (13–16)
+
+These are the "day in the life" goals. None of them can be learned end-to-end with PPO from a single success reward: the reward arrives only after hundreds of correct actions, so random exploration never finds it. Instead, each one is a **sequence of reusable skills**, each trained on its own with a dense reward, plus a **task planner** that chains them and checks the result of every step (the same pattern as the dexterous-hand puzzles). Later, a vision-language-action model can replace the hand-written planner.
+
+Shared skills they need: walk to a pose (4, 6), reach (3), grasp with the hands, carry upright (11), place on a surface, open/close (9), pour.
+
+## 13. Make a cup of tea
+- **Scene additions:** a kettle on the kitchen counter (with a hinged lid and a "water level" variable), a tea-bag box, a mug, a sink tap button. Liquids are simulated as a level variable plus a pour-angle rule, not as fluid.
+- **Skill chain:** walk to the counter, grasp kettle, fill at the tap (hold under it until the level reaches a mark), place on its base and press the switch, wait, grasp a tea bag and drop it in the mug, pour from the kettle (tilt until the mug level rises, without spilling), walk the mug to the work table and place it upright.
+- **New skills to train:** press a button with a fingertip, pour (reward: mug level up, spill down, kettle upright afterwards), pick a small light object (tea bag).
+- **Success:** the mug on `work_table_top`, upright, with a tea bag inside and the level above 70 %, with nothing spilled and no fall.
+
+## 14. Set the table for one
+- **Skill chain:** fetch a plate, a mug and a book (as a stand-in for cutlery) one by one from the counter and shelf, and place each on a marked spot on the work table, then pull out the chair.
+- **Success:** every item within 5 cm and 15° of its spot, upright, and the chair pulled out by at least 20 cm.
+
+## 15. Clear the coffee table into the kitchen
+- **Skill chain:** for every object on the coffee table: identify it (vision, see the head-camera test), choose a destination (mugs to the counter, trash to the bin, books to the shelf), then carry it there. Repeat until the table is empty.
+- **Success:** the coffee table empty, every object in its right place, in under 3 minutes of simulated time.
+
+## 16. Answer a spoken request
+- **Example:** "bring me the blue mug from the kitchen".
+- **Structure:** language and the head camera pick the object and the destination (extends the vision + language test), then the skill chain fetches it and walks back to the person (a marker in the room).
+- **Success:** the correct object handed over (placed within reach of the marker) for 8 of 10 different requests.
 
 ---
 

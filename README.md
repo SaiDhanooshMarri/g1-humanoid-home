@@ -23,9 +23,9 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 | 2 | [Standing and scripted poses](#2-standing-and-scripted-poses) | Done | Holds the stand pose with PD control; arm wave, squat and push tests |
 | 3 | [Balance under pushes](#3-balance-under-pushes-cpu-ppo) | Paused at 2.5 M steps | Survival time up 7× (1.8 s → 13 s) under random 50–150 N shoves |
 | 4 | [Does the robot see?](#4-does-the-robot-see-vision--language-test) | Done | Picks the named mug **54 %** of the time from the head camera (blind baseline: 25 %) |
-| 5 | [GPU walking](#5-walking-gpu-training) | In progress | 20 M steps so far; reward −5.9 → −2.2, time upright +60 % |
+| 5 | [GPU walking](#5-walking-gpu-training) | Done | 150 M steps: follows walk / turn / sidestep / stop commands with **0 falls**; reward −5.9 → +5.6, episodes 10× longer |
 | 6 | Rough ground and get-up | Next | Fine-tune the walking policy on uneven terrain, then train recovery from a fall |
-| 7 | Room tasks | Planned | Walk to an object, push the box, carry a mug (see [task list](room/TASKS_ROOM.md)) |
+| 7 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
 
 ---
 
@@ -81,7 +81,9 @@ The gap shows the model uses the image. The absolute accuracy leaves room for a 
 
 ## 5. Walking (GPU training)
 
-**What.** Velocity-command ("joystick") walking for the G1 using MuJoCo Playground's `G1JoystickFlatTerrain` and Brax PPO, with 2 048 robots simulated in parallel on the laptop GPU inside WSL2.
+**What.** Velocity-command ("joystick") walking for the G1 using MuJoCo Playground's `G1JoystickFlatTerrain` and Brax PPO. The policy gets a commanded forward, sideways and turning speed and has to track it with all 29 body joints, thousands of robots simulated in parallel on one GPU.
+
+![G1 walking](media/g1_walking.png) · [video: stand, walk, turn, sidestep, stop](media/g1_walk_150M_steps.mp4)
 
 **Why.** Humanoid walking takes 100–200 M environment steps. On the CPU that is days; on the GPU it is a few sessions.
 
@@ -92,11 +94,25 @@ The gap shows the model uses the image. The absolute accuracy leaves room for a 
 - **Lower compile memory.** A persistent JAX compilation cache, single-threaded XLA compilation and evaluation off during training cut peak host RAM during compilation.
 - **Pause file.** A `PAUSE` file ends a session cleanly.
 
-**Result so far.** 20 M steps across two sessions. The episode reward improved from −5.9 to −2.2, and the time before falling from 0.9 s to 1.3 s. This is still the early phase of locomotion learning. The second session was stopped by the temperature guard at 20.5 M steps, so training resumes from the 12 M checkpoint with smaller chunks.
+**Result.** 150 M steps in total. The first 12 M ran on the laptop (2 048 robots); a laptop session that hit the temperature guard at 20.5 M was discarded. The rest ran on a cloud GPU (Colab L4, 8 192 robots, about 16 minutes per 10 M steps), resumed from the same checkpoint through Google Drive.
+
+| | Start | 12 M (laptop) | 72 M | **150 M** |
+|---|---|---|---|---|
+| Episode reward | −5.9 | −2.5 | +2.0 | **+5.6** |
+| Episode length (steps) | 46 | 50 | 310 | **445** |
+
+In a 14 s test the trained policy follows a command script of stand, walk forward at 0.6 m/s, walk while turning, step sideways, and stop, with **no falls**.
 
 ![Walking training curve](media/walk_training_curve.png)
 
-`gpu-training/train_g1.py`, `gpu-training/run_session.sh`, `gpu-training/watchdog.ps1`, `gpu-training/render_policy.py`
+The pale line dips at the start of every 10 M chunk because each chunk restarts all simulated robots with fresh episodes; the dark line is the value at the end of each chunk.
+
+**What made it work.**
+- **Moving the bulk of training to a bigger GPU.** The same code and checkpoints run on the laptop or the cloud. Only the number of parallel robots changes (2 048 → 8 192), and the episode length took off once training had enough throughput (the jump at 35–45 M steps).
+- **Chunked, resumable training.** The cloud session was reset twice (an idle timeout and a lost GPU), and both times training resumed from the last 10 M checkpoint on Drive with nothing lost.
+- **Two environment fixes** that are easy to miss, documented in the notebook: Colab's preinstalled CUDA 13 JAX plugin clashes with the CUDA 12 one and breaks GPU callbacks during training, and Brax's checkpoint loader needs a default for kernel initialisers stored as `null`.
+
+`gpu-training/train_g1.py`, `gpu-training/run_session.sh`, `gpu-training/watchdog.ps1`, `gpu-training/render_policy.py`, `gpu-training/plot_walk_curve.py`, `gpu-training/colab_g1_walk.ipynb`
 
 ---
 
@@ -120,6 +136,7 @@ gpu-training/
   run_session.sh          one safe training session
   watchdog.ps1            RAM / temperature guard (Windows side)
   render_policy.py        drive the trained robot with joystick commands, save a video
+  plot_walk_curve.py      training curve from log.csv
   colab_g1_walk.ipynb     the same training on a Colab GPU, resumable via Google Drive
 media/                    renders, videos, plots
 ```

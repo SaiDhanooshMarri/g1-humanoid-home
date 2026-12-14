@@ -32,6 +32,8 @@ def main():
     a = ap.parse_args()
     from brax.training.agents.ppo import checkpoint as ppo_ckpt
     from mujoco_playground import registry
+    from brax.training import networks as brax_networks
+    brax_networks.KERNEL_INITIALIZER.setdefault(None, None)   # saved configs store 'default' as None
 
     ck_root = HERE / "runs" / a.run / "checkpoints"
     ck = sorted((p for p in ck_root.iterdir() if p.name.isdigit()), key=lambda p: int(p.name))[-1]
