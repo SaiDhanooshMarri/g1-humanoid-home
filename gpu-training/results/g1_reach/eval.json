@@ -1,0 +1,11 @@
+{
+ "checkpoint_steps": 120000000,
+ "episodes": 256,
+ "success_rate": 0.98828125,
+ "median_time_to_success_s": 1.32,
+ "mug_knocked_over_rate": 0.0,
+ "mean_final_mug_shift_cm": 1.0208230018615723,
+ "palm_on_mug_frac": 0.0,
+ "thumb_touch_frac": 0.8378593921661377,
+ "finger_touch_frac": 0.8316718935966492
+}
