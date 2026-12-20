@@ -24,8 +24,9 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 | 3 | [Balance under pushes](#3-balance-under-pushes-cpu-ppo) | Paused at 2.5 M steps | Survival time up 7× (1.8 s → 13 s) under random 50–150 N shoves |
 | 4 | [Does the robot see?](#4-does-the-robot-see-vision--language-test) | Done | Picks the named mug **54 %** of the time from the head camera (blind baseline: 25 %) |
 | 5 | [GPU walking](#5-walking-gpu-training) | Done | 150 M steps: follows walk / turn / sidestep / stop commands with **0 falls**; reward −5.9 → +5.6, episodes 10× longer |
-| 6 | Rough ground and get-up | Next | Fine-tune the walking policy on uneven terrain, then train recovery from a fall |
-| 7 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
+| 6 | [Standing reach: fingertip touch](#6-standing-reach-fingertip-touch-on-a-mug) | Done | Thumb + finger tips on a randomly placed mug in **98.8 %** of 256 unseen trials, never with the palm, 0 knocked over |
+| 7 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker running on a cloud GPU; get-up next |
+| 8 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
 
 ---
 
@@ -122,6 +123,41 @@ The pale line dips at the start of every 10 M chunk because each chunk restarts 
 
 ---
 
+## 6. Standing reach: fingertip touch on a mug
+
+**What.** Task 3 from the [room task list](room/TASKS_ROOM.md). The G1 stands at a table and a mug appears somewhere in a 10 × 25 cm area in front of its right hand. The robot has to touch it the way a person would: **thumb tip and at least one finger tip on the mug at the same time**, the mug still upright and moved less than 3 cm, held for 0.5 s. Pushing it with the palm or the back of the hand doesn't count.
+
+![G1 reaching for the mug (animated preview)](media/g1_reach_mug_120M.gif)
+
+[video: the trained policy on new mug positions](media/g1_reach_mug_120M.mp4)
+
+**Why.** Walking gets the robot to the table. Picking things up starts with a controlled, gentle touch, and it's the step between locomotion and the real chores (carry a mug, make tea).
+
+**Setup.** The pelvis is held fixed, so this isolates the upper body: 14 joints are learned (7 right-arm, 7 right-hand), the rest hold the standing pose. My own MJX environment in the MuJoCo Playground format, trained with Brax PPO on the laptop GPU (2 048 robots in parallel). MJX has no cylinder-to-box collision and mesh collisions were 25× slower, so the mug and the finger tips use simple primitive shapes.
+
+**Result.** 120 M steps (about 3.5 hours on the laptop including the reward fixes below). Evaluated on 256 new mug positions the policy never trained on:
+
+| Metric | Value |
+|---|---|
+| Success (thumb + finger tip, upright, shift < 3 cm, 0.5 s hold) | **98.8 %** |
+| Median time to success | 1.3 s |
+| Mug knocked over | 0 % |
+| Mean mug shift at the end | 1.0 cm |
+| Steps with the palm on the mug | 0 % |
+
+**What made it work: the reward, in three tries.**
+- **v1 (40 M steps):** reach + "thumb on the mug" + "finger on the mug" terms. The robot learned to poke the mug with the thumb only. Success 0 %.
+- **v2 (to 70 M):** added a sharp pinch term (thumb and finger both close to the surface). Still thumb only: the finger term was too narrow to ever be found by exploration. Success 0 %.
+- **v3 (to 120 M):** a **wide** pinch term that already rewards the fingers for heading towards the mug from far away, plus a term for closing the fingers around it. Solved within 30 M steps.
+
+The lesson: a contact reward that is only non-zero at contact is almost invisible to PPO; a smooth, wide "getting closer" signal for every finger that should touch is what lets it be learned.
+
+`gpu-training/reach/g1_reach_env.py`, `gpu-training/reach/eval_reach.py`, `gpu-training/results/g1_reach/`. Train with `python train_g1.py --env G1ReachMug`.
+
+**Next.** Pinch and lift the mug (the same environment with `task="lift"` is written), then free the pelvis so the walker and the reach run as one policy.
+
+---
+
 ## Repository layout
 
 ```
@@ -144,6 +180,8 @@ gpu-training/
   render_policy.py        drive the trained robot with joystick commands, save a video
   plot_walk_curve.py      training curve from log.csv
   colab_g1_walk.ipynb     the same training on a Colab GPU, resumable via Google Drive
+  reach/g1_reach_env.py   standing reach env: fingertip touch on a mug (MJX, Playground format)
+  reach/eval_reach.py     success-rate evaluation on unseen mug positions
 media/                    renders, videos, plots
 ```
 

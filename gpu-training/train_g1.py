@@ -98,14 +98,22 @@ def main():
         logf.write(line + "\n")
 
     log(f"=== {args.env}: {state['steps_done'] / 1e6:.1f}M / {args.total / 1e6:.0f}M steps done; GPU {jax.devices()} ===")
-    env_cfg = registry.get_default_config(args.env)
-    if "impl" in env_cfg:
-        env_cfg.impl = args.impl                 # "jax" = classic MJX backend (stable); "warp" = MuJoCo Warp
-    env = registry.load(args.env, config=env_cfg)
-    eval_env = registry.load(args.env, config=env_cfg)
-    randomizer = registry.get_domain_randomizer(args.env)
-    params = locomotion_params.brax_ppo_config(args.env).to_dict()
-    net_cfg = dict(params.pop("network_factory"))
+    if args.env in ("G1ReachMug", "G1LiftMug"):  # our own envs (TASKS_ROOM #3 and a lift follow-up)
+        import sys
+        sys.path.insert(0, str(HERE / "reach"))
+        from g1_reach_env import G1ReachMug, ppo_params
+        ov = {"task": "lift"} if args.env == "G1LiftMug" else None
+        env, eval_env, randomizer = G1ReachMug(config_overrides=ov), G1ReachMug(config_overrides=ov), None
+        params, net_cfg = ppo_params(args.envs)
+    else:
+        env_cfg = registry.get_default_config(args.env)
+        if "impl" in env_cfg:
+            env_cfg.impl = args.impl             # "jax" = classic MJX backend (stable); "warp" = MuJoCo Warp
+        env = registry.load(args.env, config=env_cfg)
+        eval_env = registry.load(args.env, config=env_cfg)
+        randomizer = registry.get_domain_randomizer(args.env)
+        params = locomotion_params.brax_ppo_config(args.env).to_dict()
+        net_cfg = dict(params.pop("network_factory"))
     params.update(num_envs=args.envs, num_evals=4, num_eval_envs=256)
     if not args.eval:   # skip the separate test-run program: saves one big build (RAM + minutes)
         params.update(run_evals=False, log_training_metrics=True)
@@ -144,7 +152,9 @@ def main():
             rs = first("eval/episode_reward_std", "episode/sum_reward_std")
             ln = first("eval/avg_episode_length", "episode/length")
             writer.writerow([base + step, r, rs, ln, time.strftime("%Y-%m-%d %H:%M:%S")])
-            log(f"  step {(base + step) / 1e6:6.1f}M  eval reward {r:8.2f} +- {rs:6.2f}  ep len {ln:6.0f}  GPU {gpu_temp()} C")
+            extra = "".join(f"  {k.split('/')[-1]} {float(v):.3f}" for k, v in metrics.items()
+                            if k.split("/")[-1] in ("success_rate", "n_touch", "thumb_touch", "finger_dist", "hold", "mug_moved"))
+            log(f"  step {(base + step) / 1e6:6.1f}M  eval reward {r:8.2f} +- {rs:6.2f}  ep len {ln:6.0f}  GPU {gpu_temp()} C{extra}")
 
         chunk_dir = ckpts / "tmp"
         t0 = time.time()
@@ -158,7 +168,7 @@ def main():
         )
         # keep only the last checkpoint of this chunk, renamed to the cumulative step count
         last = latest_checkpoint(chunk_dir)
-        state["steps_done"] = base + int(chunk)
+        state["steps_done"] = int(base) + int(chunk)
         if last is not None:
             dest = ckpts / f"{state['steps_done']:012d}"
             if dest.exists():

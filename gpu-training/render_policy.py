@@ -51,7 +51,8 @@ def main():
     x0 = np.array(state.data.qpos[:2])
     for seconds, cmd, label in SCRIPT:
         for _ in range(int(seconds / dt)):
-            state.info["command"] = jnp.array(cmd)
+            if "command" in state.info:      # joystick envs; getup/handstand have no command
+                state.info["command"] = jnp.array(cmd)
             key, k = jax.random.split(key)
             act, _ = policy(state.obs, k)
             state = step(state, act)
