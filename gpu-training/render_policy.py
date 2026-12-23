@@ -1,8 +1,8 @@
 """Watch what the G1 has learned: load the latest checkpoint of a run, drive the robot with
 joystick commands (walk forward, turn, walk sideways, stop) and save an MP4 + a short report.
 
-  /opt/rl02/bin/python /mnt/d/learn/humanoid-gpu/render_policy.py --run g1_walk
-Output: D:\\learn\\humanoid-gpu\\videos\\<run>_<steps>.mp4
+  python render_policy.py --run g1_walk
+Output: videos/<run>_<steps>.mp4 beside this file
 """
 
 import argparse

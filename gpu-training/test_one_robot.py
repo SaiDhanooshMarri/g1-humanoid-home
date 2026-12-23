@@ -39,7 +39,8 @@ jax.block_until_ready(state.obs)
 print(f"200 steps of 1 robot: {time.time() - t0:.2f}s | fell: {bool(state.done)}", flush=True)
 
 frames = env.render(traj[::2], height=360, width=640)
-out = "/mnt/d/learn/humanoid-gpu/videos/test_one_robot.mp4"
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "videos", "test_one_robot.mp4")
+os.makedirs(os.path.dirname(out), exist_ok=True)
 os.makedirs(os.path.dirname(out), exist_ok=True)
 imageio.mimsave(out, frames, fps=25)
 print("saved video", out)

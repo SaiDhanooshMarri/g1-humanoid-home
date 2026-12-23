@@ -7,11 +7,11 @@ progress is written to <run>/state.json. So you can:
   * protect the laptop: before each chunk the GPU temperature is checked; above --hot (default 80 C)
     it waits until it has cooled below --cool (default 68 C)
 
-Run inside WSL (or from Windows with the helper train_g1.ps1):
-  /opt/rl02/bin/python /mnt/d/learn/humanoid-gpu/train_g1.py --env G1JoystickFlatTerrain --total 60e6
-  /opt/rl02/bin/python /mnt/d/learn/humanoid-gpu/train_g1.py --env G1JoystickRoughTerrain --total 100e6
+Run on Linux or in WSL (JAX needs one of them for the GPU):
+  python train_g1.py --env G1JoystickFlatTerrain --total 60e6
+  python train_g1.py --env G1JoystickRoughTerrain --total 100e6
 
-Runs live in D:\\learn\\humanoid-gpu\\runs\\<env>\\ (checkpoints, state.json, log.csv).
+Runs live in runs/<env>/ beside this file (checkpoints, state.json, log.csv).
 """
 
 from __future__ import annotations
