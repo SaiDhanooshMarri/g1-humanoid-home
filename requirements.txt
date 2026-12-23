@@ -1,0 +1,11 @@
+# Room and CPU training (room/). GPU training has its own setup: gpu-training/setup_pg02.sh or the Colab notebook.
+numpy
+mujoco
+gymnasium
+stable-baselines3
+torch
+pillow
+matplotlib
+imageio[ffmpeg]
+rerun-sdk      # optional: 3D recording in showcase_room.py
+tensorboard     # training curves (train_balance.py)

@@ -25,7 +25,7 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 | 4 | [Does the robot see?](#4-does-the-robot-see-vision--language-test) | Done | Picks the named mug **54 %** of the time from the head camera (blind baseline: 25 %) |
 | 5 | [GPU walking](#5-walking-gpu-training) | Done | 150 M steps: follows walk / turn / sidestep / stop commands with **0 falls**; reward −5.9 → +5.6, episodes 10× longer |
 | 6 | [Standing reach: fingertip touch](#6-standing-reach-fingertip-touch-on-a-mug) | Done | Thumb + finger tips on a randomly placed mug in **98.8 %** of 256 unseen trials, never with the palm, 0 knocked over |
-| 7 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker running on a cloud GPU; get-up next |
+| 7 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker trained to 300 M steps; I haven't measured it properly yet. Get-up next |
 | 8 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
 
 ---
@@ -55,7 +55,7 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 
 **What.** PPO with 10 parallel CPU simulations. Random 50–150 N shoves hit the torso every 2–4 s. The reward is for staying upright at the right height with smooth actions.
 
-**Result.** After 2.5 M steps, the time the robot stays up between falls went from 1.8 s to about 13 s, and the evaluation reward rose from 145 to 1260. Training was paused there and the effort moved to GPU training, where the same budget takes minutes instead of hours.
+**Result.** After 2.5 M steps, the time the robot stays up between falls went from 1.8 s to about 13 s, and the evaluation reward rose from 145 to 1260 (`room/results/balance_eval.csv`). Training was paused there and the effort moved to GPU training, where the same budget takes minutes instead of hours.
 
 ![robot pushes (animated preview)](media/robot_pushes.gif)
 
@@ -189,7 +189,7 @@ media/                    renders, videos, plots
 
 **Room and CPU training** (Windows or Linux, Python 3.11+):
 ```
-pip install mujoco gymnasium stable-baselines3 torch numpy pillow imageio[ffmpeg]
+pip install -r requirements.txt
 git clone https://github.com/google-deepmind/mujoco_menagerie room/assets/mujoco_menagerie
 python room/textures.py                    # generate textures
 python room/stage1_room_realistic.py       # open the room in the MuJoCo viewer
@@ -198,11 +198,15 @@ python room/train_balance.py --steps 2e6   # short balance training run
 
 **GPU walking on Google Colab:** open `gpu-training/colab_g1_walk.ipynb` in Colab, pick a GPU runtime and run all cells. Checkpoints go to Google Drive, and running it again resumes.
 
-**GPU walking** (WSL2 Ubuntu with an NVIDIA GPU):
+**GPU walking** (Linux or WSL2 Ubuntu with an NVIDIA GPU):
 ```
-bash gpu-training/setup_wsl.sh && bash gpu-training/setup_pg02.sh
-bash gpu-training/run_session.sh           # one ~35 min session, resumes automatically
+bash gpu-training/setup_wsl.sh && bash gpu-training/setup_pg02.sh    # run as root; creates /opt/rl02
+/opt/rl02/bin/python gpu-training/train_g1.py --env G1JoystickFlatTerrain \
+    --total 150e6 --chunk 6e6 --envs 2048 --max-minutes 35 --run g1_walk    # one ~35 min session, resumes automatically
 ```
+`run_session.sh` runs that same session and `run_rough_overnight.sh` the rough-terrain one. Both use `/opt/rl02/bin/python`; set `PYTHON` to use another environment. `watchdog.ps1` is the Windows-side guard and takes the WSL distribution's name as `-Distro`.
+
+**Standing reach** (`--env G1ReachMug`) uses the same MuJoCo Menagerie clone as the room. Set `MENAGERIE_DIR` if yours is somewhere else.
 
 ## Credits and licences
 

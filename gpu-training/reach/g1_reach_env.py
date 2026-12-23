@@ -12,6 +12,7 @@ kernels (common in robot-learning reward design).
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
@@ -25,7 +26,11 @@ from mujoco import mjx
 from mujoco_playground._src import mjx_env
 
 HERE = Path(__file__).resolve().parent
-G1_XML = HERE.parents[1] / "humanoid-city" / "assets" / "mujoco_menagerie" / "unitree_g1" / "g1_with_hands.xml"
+# MuJoCo Menagerie: $MENAGERIE_DIR, or the clone that the room code uses
+MENAGERIE = Path(os.environ.get("MENAGERIE_DIR") or next(
+    (p for d in ("room", "humanoid-city") if (p := HERE.parents[1] / d / "assets" / "mujoco_menagerie").is_dir()),
+    HERE.parents[1] / "room" / "assets" / "mujoco_menagerie"))
+G1_XML = MENAGERIE / "unitree_g1" / "g1_with_hands.xml"
 
 ARM = ["right_shoulder_pitch", "right_shoulder_roll", "right_shoulder_yaw", "right_elbow",
        "right_wrist_roll", "right_wrist_pitch", "right_wrist_yaw"]
