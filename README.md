@@ -25,8 +25,9 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 | 4 | [Does the robot see?](#4-does-the-robot-see-vision--language-test) | Done | Picks the named mug **54 %** of the time from the head camera (blind baseline: 25 %) |
 | 5 | [GPU walking](#5-walking-gpu-training) | Done | 150 M steps: follows walk / turn / sidestep / stop commands with **0 falls**; reward −5.9 → +5.6, episodes 10× longer |
 | 6 | [Standing reach: fingertip touch](#6-standing-reach-fingertip-touch-on-a-mug) | Done | Thumb + finger tips on a randomly placed mug in **98.8 %** of 256 unseen trials, never with the palm, 0 knocked over |
-| 7 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker trained to 300 M steps; I haven't measured it properly yet. Get-up next |
-| 8 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
+| 7 | [A mug from the floor, and staying upright](#7-a-mug-from-the-floor-and-staying-upright) | Done | Learned whole-body pick-up: **100 of 100** new starts. With recovery steps it survives hard pushes in **78 of 100** starts, without them in 59 |
+| 8 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker trained to 300 M steps; I haven't measured it properly yet. Get-up next |
+| 9 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
 
 ---
 
@@ -158,6 +159,54 @@ The lesson: a contact reward that is only non-zero at contact is almost invisibl
 
 ---
 
+## 7. A mug from the floor, and staying upright
+
+**What.** The G1, now with a five-finger Wuji Hand 2 on each arm, squats, picks a mug off the floor and sets it on the sideboard. It finds the mug with its head camera. Then I make it
+hard: two pushes of up to 120 N on the torso, a mug that moves while the hand comes near, or a mug that slips.
+
+![Four controllers, same start, same disturbance](media/floor_compare.png)
+
+[Video: four controllers side by side](media/p1y_floor_compare.mp4) · [Video: the same pushes without and with recovery steps](media/p1y_floor_step_push.mp4)
+
+**Why.** Picking something off the floor uses the whole body at once: balance, reach and grip. I also wanted a fair comparison, so every method got the same 100 new starts, the same camera and the
+same success rule: the mug stands on the sideboard, the hand has let go, and the robot is still standing.
+
+**Which method?** Successes out of 100:
+
+| Method | No disturbance | Pushes (falls) | Mug moved | Mug slips |
+|---|---|---|---|---|
+| **PPO, one network for the whole body** (learned) | 100 | **51** (27) | 98 | 30 |
+| **Imitation of the reach and grasp, DAgger** (learned) | 100 | 44 (46) | 95 | 43 |
+| Hand-written controller (the teacher) | 100 | 46 (44) | 97 | 41 |
+| Rule-based planner | 96 | 39 (46) | 98 | 44 |
+| Rule-based planner with PPO | 98 | 50 (29) | 92 | 30 |
+
+- PPO falls less often than its teacher, but its lead in success under pushes is within the error margin.
+- It lets go more often when the mug slips. Nothing here solves slipping yet.
+- The planner, a set of written rules, gives no clear advantage on this task.
+
+**Learning to take a step.** In all of these the feet stay planted, and strong pushes from the front or back tip the robot over. So I trained a second network that may move the feet when the balance
+is about to be lost, with pushes that grow during training. It was tested on 100 other new starts with two pushes each:
+
+| Method | Success | 95 % interval | Falls |
+|---|---|---|---|
+| **PPO with recovery steps** (learned) | **78 of 100** | 69-85 % | 12 |
+| PPO without steps | 59 of 100 | 49-68 % | 25 |
+| Hand-written controller | 57 of 100 | 47-66 % | 33 |
+
+On 22 starts only the new policy succeeded, on 3 only the old one (exact paired test, p = 0.0002).
+
+**What it costs, and the limits**
+- Without pushes the stepping policy managed 47 of 50; three mugs ended up in the wrong place.
+- It moves less smoothly: twice the joint jerk and more foot sliding than the version without steps.
+- Only 28 of the 78 successes contain a real step. The rest of the gain seems to come from better balance.
+- Which foot moves, when and where is learned. The rule that allows a step is written by hand.
+- The film shows the first test start on which only the new policy succeeded with a step. The tables say how often it works.
+
+`gpu-training/floor-pickup/`, results per episode in `gpu-training/results/floor_pickup/` and `gpu-training/results/recovery_steps/`. The trained weights are not included.
+
+---
+
 ## Repository layout
 
 ```
@@ -182,6 +231,7 @@ gpu-training/
   colab_g1_walk.ipynb     the same training on a Colab GPU, resumable via Google Drive
   reach/g1_reach_env.py   standing reach env: fingertip touch on a mug (MJX, Playground format)
   reach/eval_reach.py     success-rate evaluation on unseen mug positions
+  floor-pickup/           section 7: controllers, whole-body PPO, recovery steps, tests and films
 media/                    renders, videos, plots
 ```
 
@@ -208,14 +258,32 @@ bash gpu-training/setup_wsl.sh && bash gpu-training/setup_pg02.sh    # run as ro
 
 **Standing reach** (`--env G1ReachMug`) uses the same MuJoCo Menagerie clone as the room. Set `MENAGERIE_DIR` if yours is somewhere else.
 
+**Mug from the floor** (section 7) also needs the Wuji hand model:
+```
+git clone https://github.com/wuji-technology/wuji-description assets/wuji-description
+python gpu-training/floor-pickup/task_floor.py --seed 0      # one pick-up with the hand-written controller
+```
+
 ## Credits and licences
 
 This repository contains only original code, results and renders. The robot model is not redistributed; download it from MuJoCo Menagerie as shown above.
 
 - **Unitree G1 model**: Unitree Robotics, BSD-3-Clause, via [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)
+- **Wuji Hand 2 model**: Wuji Technology, MIT, via [wuji-description](https://github.com/wuji-technology/wuji-description)
 - **MuJoCo / MJX**: Google DeepMind, Apache-2.0
 - **MuJoCo Playground** (G1 joystick environment): Google DeepMind, Apache-2.0
 - **Brax** and **JAX**: Google, Apache-2.0
 - **Stable-Baselines3** (MIT), **Gymnasium** (MIT), **PyTorch** (BSD-3-Clause)
 
+**Concepts used in section 7:** proximal policy optimisation (Schulman et al. 2017), dataset aggregation, DAgger (Ross, Gordon and Bagnell 2011), noise in demonstrations, DART (Laskey et al. 2017), and the
+capture point as a sign of lost balance (Pratt et al. 2006).
+
 The original code here is under the [MIT License](LICENSE).
+
+## Purpose and disclaimer
+
+This is a personal learning and research project. It is not a product and is not affiliated with any company or university named here.
+
+- **Simulation only.** Nothing here has been tested or approved for use on real robots. Please do not rely on it for safety, medical or traffic decisions.
+- **Third-party work.** The code is my own. The libraries and robot models it uses belong to their authors and keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Product names and trademarks belong to their owners, who do not sponsor or endorse this project.
+- **Something not credited correctly?** Please open an issue and I will fix it quickly.
