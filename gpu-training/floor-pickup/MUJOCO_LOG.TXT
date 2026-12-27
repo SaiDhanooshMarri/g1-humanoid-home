@@ -1,0 +1,12 @@
+WARNING Sat Dec 26 18:39:57 2026: Attach conflict when attaching 'wujihand2_2-left' to 'g1_29dof_rev_1_0', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Sat Dec 26 18:39:57 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Sat Dec 26 18:39:57 2026: Attach conflict when attaching 'wujihand2_2-right' to 'g1_29dof_rev_1_0', policy is 'warning'
+impratio: parent has 1 (default), child has 10, keeping parent value
+cone: parent has 0 (default), child has 1, keeping parent value
+
+WARNING Sat Dec 26 18:39:57 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
