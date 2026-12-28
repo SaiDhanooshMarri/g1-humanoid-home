@@ -1,0 +1,778 @@
+{
+ "starts": 400,
+ "policies": {
+  "teacher": {
+   "mug": {
+    "n": 100,
+    "ok": 84,
+    "ci95": [
+     0.756,
+     0.899
+    ],
+    "placed": 86,
+    "on_mat": 84,
+    "fell": 12,
+    "others_hit": 2,
+    "mm": 12.2,
+    "time": 21.2,
+    "jerk": 110.6,
+    "foot": 14.8,
+    "wall": 44.9,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 88,
+    "ci95": [
+     0.802,
+     0.93
+    ],
+    "placed": 88,
+    "on_mat": 88,
+    "fell": 2,
+    "others_hit": 0,
+    "mm": 14.9,
+    "time": 19.8,
+    "jerk": 85.3,
+    "foot": 11.1,
+    "wall": 43.0,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 61,
+    "ci95": [
+     0.512,
+     0.7
+    ],
+    "placed": 63,
+    "on_mat": 62,
+    "fell": 12,
+    "others_hit": 2,
+    "mm": 14.9,
+    "time": 22.0,
+    "jerk": 112.3,
+    "foot": 19.8,
+    "wall": 48.8,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 87,
+    "ci95": [
+     0.79,
+     0.922
+    ],
+    "placed": 88,
+    "on_mat": 88,
+    "fell": 11,
+    "others_hit": 2,
+    "mm": 8.8,
+    "time": 20.3,
+    "jerk": 87.3,
+    "foot": 11.5,
+    "wall": 40.7,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 320,
+    "ci95": [
+     0.758,
+     0.836
+    ],
+    "placed": 325,
+    "on_mat": 322,
+    "fell": 37,
+    "others_hit": 6,
+    "mm": 12.7,
+    "time": 20.9,
+    "jerk": 95.1,
+    "foot": 12.6,
+    "wall": 44.1,
+    "err": 0
+   }
+  },
+  "ppo3800": {
+   "mug": {
+    "n": 100,
+    "ok": 97,
+    "ci95": [
+     0.915,
+     0.99
+    ],
+    "placed": 98,
+    "on_mat": 97,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 14.5,
+    "time": 18.0,
+    "jerk": 90.8,
+    "foot": 6.5,
+    "wall": 14.4,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 100,
+    "ci95": [
+     0.963,
+     1.0
+    ],
+    "placed": 100,
+    "on_mat": 100,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 13.8,
+    "time": 18.1,
+    "jerk": 91.8,
+    "foot": 5.7,
+    "wall": 14.1,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 86,
+    "ci95": [
+     0.779,
+     0.915
+    ],
+    "placed": 90,
+    "on_mat": 88,
+    "fell": 2,
+    "others_hit": 4,
+    "mm": 12.7,
+    "time": 18.1,
+    "jerk": 93.8,
+    "foot": 5.2,
+    "wall": 14.6,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 95,
+    "ci95": [
+     0.888,
+     0.978
+    ],
+    "placed": 95,
+    "on_mat": 95,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 13.6,
+    "time": 18.2,
+    "jerk": 89.0,
+    "foot": 6.2,
+    "wall": 14.3,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 378,
+    "ci95": [
+     0.918,
+     0.963
+    ],
+    "placed": 383,
+    "on_mat": 380,
+    "fell": 2,
+    "others_hit": 4,
+    "mm": 13.8,
+    "time": 18.1,
+    "jerk": 92.4,
+    "foot": 5.9,
+    "wall": 14.4,
+    "err": 0
+   }
+  },
+  "tryold0": {
+   "mug": {
+    "n": 100,
+    "ok": 48,
+    "ci95": [
+     0.385,
+     0.577
+    ],
+    "placed": 56,
+    "on_mat": 52,
+    "fell": 7,
+    "others_hit": 2,
+    "mm": 15.2,
+    "time": 24.6,
+    "jerk": 53.5,
+    "foot": 15.4,
+    "wall": 21.9,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 65,
+    "ci95": [
+     0.553,
+     0.736
+    ],
+    "placed": 70,
+    "on_mat": 69,
+    "fell": 8,
+    "others_hit": 0,
+    "mm": 14.7,
+    "time": 20.6,
+    "jerk": 47.2,
+    "foot": 5.2,
+    "wall": 16.6,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 34,
+    "ci95": [
+     0.255,
+     0.437
+    ],
+    "placed": 45,
+    "on_mat": 37,
+    "fell": 10,
+    "others_hit": 1,
+    "mm": 15.5,
+    "time": 33.6,
+    "jerk": 58.4,
+    "foot": 9.5,
+    "wall": 23.4,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 78,
+    "ci95": [
+     0.689,
+     0.85
+    ],
+    "placed": 80,
+    "on_mat": 80,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 10.3,
+    "time": 21.4,
+    "jerk": 47.3,
+    "foot": 10.9,
+    "wall": 16.4,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 225,
+    "ci95": [
+     0.514,
+     0.61
+    ],
+    "placed": 251,
+    "on_mat": 238,
+    "fell": 25,
+    "others_hit": 3,
+    "mm": 13.4,
+    "time": 22.3,
+    "jerk": 51.0,
+    "foot": 10.9,
+    "wall": 18.2,
+    "err": 0
+   }
+  },
+  "shared0": {
+   "mug": {
+    "n": 100,
+    "ok": 53,
+    "ci95": [
+     0.433,
+     0.625
+    ],
+    "placed": 59,
+    "on_mat": 58,
+    "fell": 12,
+    "others_hit": 5,
+    "mm": 12.2,
+    "time": 22.5,
+    "jerk": 55.2,
+    "foot": 11.1,
+    "wall": 17.8,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 57,
+    "ci95": [
+     0.472,
+     0.663
+    ],
+    "placed": 57,
+    "on_mat": 57,
+    "fell": 2,
+    "others_hit": 0,
+    "mm": 10.9,
+    "time": 20.7,
+    "jerk": 39.7,
+    "foot": 5.0,
+    "wall": 17.0,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 39,
+    "ci95": [
+     0.3,
+     0.488
+    ],
+    "placed": 49,
+    "on_mat": 43,
+    "fell": 19,
+    "others_hit": 3,
+    "mm": 14.7,
+    "time": 24.6,
+    "jerk": 74.2,
+    "foot": 15.4,
+    "wall": 18.9,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 59,
+    "ci95": [
+     0.492,
+     0.681
+    ],
+    "placed": 63,
+    "on_mat": 63,
+    "fell": 12,
+    "others_hit": 2,
+    "mm": 8.7,
+    "time": 20.7,
+    "jerk": 45.0,
+    "foot": 9.9,
+    "wall": 16.2,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 208,
+    "ci95": [
+     0.471,
+     0.569
+    ],
+    "placed": 228,
+    "on_mat": 221,
+    "fell": 45,
+    "others_hit": 10,
+    "mm": 11.0,
+    "time": 21.9,
+    "jerk": 47.4,
+    "foot": 8.6,
+    "wall": 17.6,
+    "err": 0
+   }
+  },
+  "single0": {
+   "mug": {
+    "n": 100,
+    "ok": 44,
+    "ci95": [
+     0.347,
+     0.538
+    ],
+    "placed": 50,
+    "on_mat": 47,
+    "fell": 22,
+    "others_hit": 9,
+    "mm": 13.3,
+    "time": 21.2,
+    "jerk": 74.6,
+    "foot": 20.8,
+    "wall": 16.8,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 59,
+    "ci95": [
+     0.492,
+     0.681
+    ],
+    "placed": 59,
+    "on_mat": 59,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 14.5,
+    "time": 21.1,
+    "jerk": 40.8,
+    "foot": 8.5,
+    "wall": 17.5,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 41,
+    "ci95": [
+     0.319,
+     0.508
+    ],
+    "placed": 49,
+    "on_mat": 46,
+    "fell": 14,
+    "others_hit": 4,
+    "mm": 18.8,
+    "time": 24.3,
+    "jerk": 60.3,
+    "foot": 14.3,
+    "wall": 18.7,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 69,
+    "ci95": [
+     0.594,
+     0.772
+    ],
+    "placed": 73,
+    "on_mat": 70,
+    "fell": 6,
+    "others_hit": 2,
+    "mm": 8.0,
+    "time": 21.3,
+    "jerk": 47.2,
+    "foot": 8.9,
+    "wall": 16.1,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 213,
+    "ci95": [
+     0.484,
+     0.581
+    ],
+    "placed": 231,
+    "on_mat": 222,
+    "fell": 42,
+    "others_hit": 15,
+    "mm": 12.8,
+    "time": 22.0,
+    "jerk": 49.0,
+    "foot": 11.5,
+    "wall": 17.1,
+    "err": 0
+   }
+  },
+  "mugppo0": {
+   "mug": {
+    "n": 100,
+    "ok": 32,
+    "ci95": [
+     0.237,
+     0.417
+    ],
+    "placed": 38,
+    "on_mat": 33,
+    "fell": 2,
+    "others_hit": 15,
+    "mm": 16.4,
+    "time": 35.0,
+    "jerk": 66.7,
+    "foot": 6.0,
+    "wall": 23.9,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 29,
+    "ci95": [
+     0.21,
+     0.385
+    ],
+    "placed": 31,
+    "on_mat": 29,
+    "fell": 5,
+    "others_hit": 10,
+    "mm": 22.7,
+    "time": 32.8,
+    "jerk": 122.7,
+    "foot": 9.3,
+    "wall": 23.9,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 29,
+    "ci95": [
+     0.21,
+     0.385
+    ],
+    "placed": 45,
+    "on_mat": 34,
+    "fell": 0,
+    "others_hit": 14,
+    "mm": 15.5,
+    "time": 35.0,
+    "jerk": 72.8,
+    "foot": 6.4,
+    "wall": 23.2,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 34,
+    "ci95": [
+     0.255,
+     0.437
+    ],
+    "placed": 34,
+    "on_mat": 34,
+    "fell": 0,
+    "others_hit": 8,
+    "mm": 16.8,
+    "time": 35.0,
+    "jerk": 67.5,
+    "foot": 6.8,
+    "wall": 24.0,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 124,
+    "ci95": [
+     0.267,
+     0.357
+    ],
+    "placed": 148,
+    "on_mat": 130,
+    "fell": 7,
+    "others_hit": 47,
+    "mm": 16.9,
+    "time": 35.0,
+    "jerk": 76.1,
+    "foot": 7.0,
+    "wall": 23.9,
+    "err": 0
+   }
+  },
+  "shared1": {
+   "mug": {
+    "n": 100,
+    "ok": 44,
+    "ci95": [
+     0.347,
+     0.538
+    ],
+    "placed": 48,
+    "on_mat": 45,
+    "fell": 16,
+    "others_hit": 3,
+    "mm": 11.3,
+    "time": 21.7,
+    "jerk": 50.8,
+    "foot": 12.1,
+    "wall": 18.1,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 53,
+    "ci95": [
+     0.433,
+     0.625
+    ],
+    "placed": 53,
+    "on_mat": 53,
+    "fell": 0,
+    "others_hit": 0,
+    "mm": 13.9,
+    "time": 21.1,
+    "jerk": 42.0,
+    "foot": 6.2,
+    "wall": 17.5,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 46,
+    "ci95": [
+     0.366,
+     0.557
+    ],
+    "placed": 47,
+    "on_mat": 46,
+    "fell": 12,
+    "others_hit": 0,
+    "mm": 14.7,
+    "time": 23.4,
+    "jerk": 56.0,
+    "foot": 12.7,
+    "wall": 18.9,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 66,
+    "ci95": [
+     0.563,
+     0.745
+    ],
+    "placed": 66,
+    "on_mat": 66,
+    "fell": 1,
+    "others_hit": 1,
+    "mm": 7.6,
+    "time": 21.8,
+    "jerk": 47.8,
+    "foot": 12.1,
+    "wall": 16.6,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 209,
+    "ci95": [
+     0.474,
+     0.571
+    ],
+    "placed": 214,
+    "on_mat": 210,
+    "fell": 29,
+    "others_hit": 4,
+    "mm": 11.5,
+    "time": 22.0,
+    "jerk": 47.8,
+    "foot": 10.4,
+    "wall": 17.8,
+    "err": 0
+   }
+  },
+  "single2": {
+   "mug": {
+    "n": 100,
+    "ok": 57,
+    "ci95": [
+     0.472,
+     0.663
+    ],
+    "placed": 65,
+    "on_mat": 57,
+    "fell": 15,
+    "others_hit": 3,
+    "mm": 15.4,
+    "time": 21.6,
+    "jerk": 71.9,
+    "foot": 18.7,
+    "wall": 17.1,
+    "err": 0
+   },
+   "bottle": {
+    "n": 100,
+    "ok": 62,
+    "ci95": [
+     0.522,
+     0.709
+    ],
+    "placed": 63,
+    "on_mat": 63,
+    "fell": 4,
+    "others_hit": 0,
+    "mm": 13.6,
+    "time": 21.5,
+    "jerk": 46.8,
+    "foot": 9.2,
+    "wall": 16.6,
+    "err": 0
+   },
+   "box": {
+    "n": 100,
+    "ok": 42,
+    "ci95": [
+     0.328,
+     0.518
+    ],
+    "placed": 49,
+    "on_mat": 46,
+    "fell": 24,
+    "others_hit": 6,
+    "mm": 17.8,
+    "time": 22.1,
+    "jerk": 92.2,
+    "foot": 22.4,
+    "wall": 17.2,
+    "err": 0
+   },
+   "can": {
+    "n": 100,
+    "ok": 65,
+    "ci95": [
+     0.553,
+     0.736
+    ],
+    "placed": 67,
+    "on_mat": 66,
+    "fell": 11,
+    "others_hit": 1,
+    "mm": 8.6,
+    "time": 21.5,
+    "jerk": 49.1,
+    "foot": 12.8,
+    "wall": 16.2,
+    "err": 0
+   },
+   "all": {
+    "n": 400,
+    "ok": 226,
+    "ci95": [
+     0.516,
+     0.613
+    ],
+    "placed": 244,
+    "on_mat": 232,
+    "fell": 54,
+    "others_hit": 10,
+    "mm": 12.9,
+    "time": 21.6,
+    "jerk": 53.6,
+    "foot": 13.7,
+    "wall": 16.7,
+    "err": 0
+   }
+  }
+ },
+ "paired": {
+  "teacher": {
+   "only_ref": 63,
+   "only_other": 5,
+   "p": 7.651062942926057e-14
+  },
+  "tryold0": {
+   "only_ref": 156,
+   "only_other": 3,
+   "p": 1.8339493651851043e-42
+  },
+  "shared0": {
+   "only_ref": 174,
+   "only_other": 4,
+   "p": 2.1597613511683608e-46
+  },
+  "single0": {
+   "only_ref": 167,
+   "only_other": 2,
+   "p": 3.8396937825184483e-47
+  },
+  "mugppo0": {
+   "only_ref": 260,
+   "only_other": 6,
+   "p": 8.024305667392807e-69
+  },
+  "shared1": {
+   "only_ref": 171,
+   "only_other": 2,
+   "p": 2.514403401019233e-48
+  },
+  "single2": {
+   "only_ref": 156,
+   "only_other": 4,
+   "p": 3.691704519642905e-41
+  }
+ }
+}

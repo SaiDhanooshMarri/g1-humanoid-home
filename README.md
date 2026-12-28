@@ -26,8 +26,9 @@ The long-term goal is a "day in the life" robot that can walk to a table, find t
 | 5 | [GPU walking](#5-walking-gpu-training) | Done | 150 M steps: follows walk / turn / sidestep / stop commands with **0 falls**; reward −5.9 → +5.6, episodes 10× longer |
 | 6 | [Standing reach: fingertip touch](#6-standing-reach-fingertip-touch-on-a-mug) | Done | Thumb + finger tips on a randomly placed mug in **98.8 %** of 256 unseen trials, never with the palm, 0 knocked over |
 | 7 | [A mug from the floor, and staying upright](#7-a-mug-from-the-floor-and-staying-upright) | Done | Learned whole-body pick-up: **100 of 100** new starts. With recovery steps it survives hard pushes in **78 of 100** starts, without them in 59 |
-| 8 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker trained to 300 M steps; I haven't measured it properly yet. Get-up next |
-| 9 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
+| 8 | [Pick up the object I name](#8-pick-up-the-object-i-name) | Done | One learned policy, four objects, typed command: **378 of 400** new starts (94.5 %), its hand-written teacher 320 |
+| 9 | Rough ground and get-up | In progress | Rough-terrain fine-tune of the walker trained to 300 M steps; I haven't measured it properly yet. Get-up next |
+| 10 | Room tasks | Planned | Walk to an object, push the box, carry a mug, and long chains such as making a cup of tea (see [task list](room/TASKS_ROOM.md)) |
 
 ---
 
@@ -207,6 +208,62 @@ On 22 starts only the new policy succeeded, on 3 only the old one (exact paired 
 
 ---
 
+## 8. Pick up the object I name
+
+**What.** I type a short command, "grab the bottle and place it on the right mat". The G1 squats, picks that object out of four on the floor (mug, bottle, box, can) and sets it on the mat I named. One learned
+policy controls all 29 body joints and the right hand for all four objects.
+
+![The robot placing a named object](media/named_object.jpg)
+
+[Video: six commands in real time](media/named_object.mp4)
+
+**Why.** Section 7 handled one mug. A robot at home needs one skill that carries over to objects of other shapes, and it must not knock over what stands next to them.
+
+**How**
+1. A hand-written whole-body controller showed the task, and a network learned to imitate it from 166 successful runs. That alone reached a bit over half of the starts.
+2. A second set of 791 successful runs gave PPO its start positions and kept it close to the shown motion early on. (Imitating this larger set did not work better.)
+3. PPO then trained a second network that corrects the first one. It practised for five and a half hours in four light scenes on one GPU (Tesla T4), one scene per object, 2048 robots in total.
+4. I chose among six training snapshots (the five best in the light scenes and the last one) on 96 validation starts in the full scene. Four tied at 93 of 96; the rule, fixed in the code before, takes the earliest. Only then came the test on 400 starts nobody had used.
+
+**Result.** 100 new starts per object, with random mass and friction. It only counts if the right object stands upright on the named mat (within 5 cm), the hand has let go, the robot is standing and nothing else
+was moved more than 5 cm or knocked over.
+
+| Method | Mug | Bottle | Box | Can | All 400 | 95 % interval | Falls |
+|---|---|---|---|---|---|---|---|
+| **One policy after PPO** (learned) | **97** | **100** | **86** | **95** | **378 (94.5 %)** | 91.8-96.3 % | 2 |
+| Hand-written controller (the teacher) | 84 | 88 | 61 | 87 | 320 (80.0 %) | 75.8-83.6 % | 37 |
+| One policy per object, imitation only | 57 | 62 | 42 | 65 | 226 (56.5 %) | 51.6-61.3 % | 54 |
+| Same policy before PPO, imitation only | 48 | 65 | 34 | 78 | 225 (56.3 %) | 51.4-61.0 % | 25 |
+| Mug policy from section 7, unchanged | 32 | 29 | 29 | 34 | 124 (31.0 %) | 26.7-35.7 % | 7 |
+
+On 63 starts only the PPO policy succeeded, on 5 only its teacher (exact paired test, p < 0.0001). With imitation alone, four separate networks were not clearly better than one shared network.
+
+**Where it still fails.** 22 of 400:
+- 14 times it never got the object off the floor (8 boxes, 4 cans, 2 mugs). In 10 of these it kept waiting or trying until the time ran out.
+- 3 times the object ended up lying down, 2 times it was placed well but a neighbour got knocked, 2 times the robot fell, once it lost the object on the way.
+- The box is the hardest: 14 of the 22. Its flat sides must line up with the fingers. The teacher is also weakest there.
+
+**How smooth is it?** PPO paid for its success with rougher motion: the joint jerk is 92, close to the teacher's 95, while the networks that only imitate move at 47 to 54. The feet slide less than the teacher's.
+On 144 development starts, using only 70 % of the learned correction kept the success (137 of 144 both ways) and cut the jerk from 98 to 64. It then had to pass a check fixed beforehand, at least
+90 of the 96 validation starts. It reached 89, against 93 for the full strength, with jerk 60 instead of 92. So I did not adopt it. The table above and the film show the full-strength policy.
+
+**Limits**
+- Simulation only.
+- The command goes through a small fixed grammar ("pick up / grab / take ... put / place / set down on the left / middle / right mat"). It does not understand free language.
+- The object's position comes from the simulator with a camera-like error. My camera network only knows the mug so far.
+- The box is turned by at most 20 degrees, sizes vary by 6 %, and the object is always within reach of the squat.
+- These starts have no pushes. The recovery steps from section 7 are not part of this policy.
+
+**What did not work.** Letting the network and its teacher take turns every second made the robot fall in over half of the recordings, and training on them cut success from about 62 to 17 of 96. Three causes: the noise
+added to the teacher was too strong, the teacher's advice was useless once the robot had left its plan, and the network was timed by the teacher's clock instead of its own. After the repair, more rounds of imitation still did
+not help. Practice with PPO did.
+
+**Next:** find the object with the camera for all four shapes, and a better grip on the box.
+
+Code: `gpu-training/floor-pickup/obj_*.py`, results per episode in `gpu-training/results/named_object/` (`ppo3800` is the policy after PPO, `tryold0` the same policy before it, `single2` one policy per object, `mugppo0` the mug policy of section 7). The four objects are plain shapes I built myself. The trained weights are not included.
+
+---
+
 ## Repository layout
 
 ```
@@ -232,6 +289,7 @@ gpu-training/
   reach/g1_reach_env.py   standing reach env: fingertip touch on a mug (MJX, Playground format)
   reach/eval_reach.py     success-rate evaluation on unseen mug positions
   floor-pickup/           section 7: controllers, whole-body PPO, recovery steps, tests and films
+                          section 8: obj_*.py, picking the named object
 media/                    renders, videos, plots
 ```
 
@@ -264,6 +322,11 @@ git clone https://github.com/wuji-technology/wuji-description assets/wuji-descri
 python gpu-training/floor-pickup/task_floor.py --seed 0      # one pick-up with the hand-written controller
 ```
 
+**Named object** (section 8), in the same folder:
+```
+python gpu-training/floor-pickup/obj_learn.py run --who teacher --start 22000 --n 4 --tag dev    # the hand-written teacher
+```
+
 ## Credits and licences
 
 This repository contains only original code, results and renders. The robot model is not redistributed; download it from MuJoCo Menagerie as shown above.
@@ -272,11 +335,14 @@ This repository contains only original code, results and renders. The robot mode
 - **Wuji Hand 2 model**: Wuji Technology, MIT, via [wuji-description](https://github.com/wuji-technology/wuji-description)
 - **MuJoCo / MJX**: Google DeepMind, Apache-2.0
 - **MuJoCo Playground** (G1 joystick environment): Google DeepMind, Apache-2.0
+- **MuJoCo Warp** and **NVIDIA Warp**: Google DeepMind and NVIDIA, Apache-2.0
 - **Brax** and **JAX**: Google, Apache-2.0
 - **Stable-Baselines3** (MIT), **Gymnasium** (MIT), **PyTorch** (BSD-3-Clause)
 
 **Concepts used in section 7:** proximal policy optimisation (Schulman et al. 2017), dataset aggregation, DAgger (Ross, Gordon and Bagnell 2011), noise in demonstrations, DART (Laskey et al. 2017), and the
 capture point as a sign of lost balance (Pratt et al. 2006).
+
+**Concepts used in section 8:** those of section 7 without the capture point, plus residual policy learning (Silver et al. 2018; Johannink et al. 2019), a critic with extra information during training (Pinto et al. 2017), and averaging of training snapshots (Izmailov et al. 2018), which I only tried for smoother motion.
 
 The original code here is under the [MIT License](LICENSE).
 

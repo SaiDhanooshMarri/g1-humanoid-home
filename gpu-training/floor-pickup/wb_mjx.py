@@ -141,7 +141,7 @@ class WBEnv:
         self.S = [jp.asarray(np.array(x)) for x in (op, cl, sp, oa, ob)]
         from mujoco.mjx.warp import types as wt
         # fixed staging buffers: the default mode records a new GPU graph for every buffer address and fills the memory
-        self.mx = mjx.put_model(m, impl="warp", graph_mode=wt.GraphMode.WARP_STAGED)
+        self.mx = mjx.put_model(m, impl="warp", graph_mode=wt.GraphMode.WARP_STAGED if jax.default_backend() == "gpu" else wt.GraphMode.NONE)
         self.d0 = mjx.make_data(m, impl="warp", naconmax=40 * worlds, njmax=170)
         self.B = {k: jp.asarray(v) for k, v in bank.items()}
         self.nb, self.nt = self.B["qpos"].shape[:2]
