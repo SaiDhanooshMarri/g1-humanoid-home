@@ -10,6 +10,7 @@ that show the models below.
 | Wuji Hand 2 model | Wuji Technology | MIT | https://github.com/wuji-technology/wuji-description |
 | MuJoCo, MJX | Google DeepMind | Apache-2.0 | https://github.com/google-deepmind/mujoco |
 | MuJoCo Warp (MJX backend used in training) | Google DeepMind, NVIDIA | Apache-2.0 | https://github.com/google-deepmind/mujoco_warp |
+| NVIDIA Warp (runs MuJoCo Warp) | NVIDIA Corporation & Affiliates | Apache-2.0 | https://github.com/NVIDIA/warp |
 | Optax | Google DeepMind | Apache-2.0 | https://github.com/google-deepmind/optax |
 | MuJoCo Playground | Google DeepMind | Apache-2.0 | https://github.com/google-deepmind/mujoco_playground |
 | Brax | Google | Apache-2.0 | https://github.com/google/brax |
